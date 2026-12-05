@@ -84,7 +84,7 @@
 
     <label class="consent" for="consiente">
       <input type="checkbox" id="consiente" name="consiente" required>
-      <span id="textoAut">Autorizo a <strong>Gavia Rentals</strong> a usar esta firma <strong>únicamente</strong> para la gestión de mi vivienda: liquidaciones mensuales, facturas y documentos de esa gestión. Para ello, Gavia Rentals podrá apoyarse en proveedores, colaboradores y herramientas de terceros que le prestan servicios, que solo podrán usar la firma con ese fin y por encargo de Gavia Rentals. La firma no se cederá a nadie más ni se usará para ningún otro fin. Puedo retirar esta autorización y pedir que se borre en cualquier momento escribiendo a <strong>airamss@gmail.com</strong>.</span>
+      <span id="textoAut">Autorizo a <strong>Gavia Renting S.L.</strong> a usar esta firma <strong>únicamente</strong> para la gestión de mi vivienda: liquidaciones mensuales, facturas y documentos de esa gestión. Para ello, Gavia Renting S.L. podrá apoyarse en proveedores, colaboradores y herramientas de terceros que le prestan servicios, que solo podrán usar la firma con ese fin y por encargo de Gavia Renting S.L.. La firma no se cederá a nadie más ni se usará para ningún otro fin. Puedo retirar esta autorización y pedir que se borre en cualquier momento escribiendo a <strong>airamss@gmail.com</strong>.</span>
     </label>
 
     <div class="row">
@@ -211,7 +211,7 @@
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
     try {
       const body = { nombre, vivienda, email, png: await blobToDataURL(blob), consiente: true,
-        versionAutorizacion: 'v2 05-12-2026', textoAutorizacion: document.getElementById('textoAut').textContent.replace(/\s+/g, ' ').trim() };
+        versionAutorizacion: 'v3 05-12-2026', textoAutorizacion: document.getElementById('textoAut').textContent.replace(/\s+/g, ' ').trim() };
       const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body), signal: ctrl.signal });
       const j = await r.json();
       return !!(j && j.ok);
