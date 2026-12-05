@@ -140,6 +140,14 @@
   window.addEventListener('resize', resize);
   resize();
 
+  // Enlaces personalizados: ?n=Nombre&v=Vivienda rellenan los campos (el propietario puede corregirlos).
+  try {
+    const q = new URLSearchParams(location.search);
+    const n = (q.get('n') || '').slice(0, 80), v = (q.get('v') || '').slice(0, 80);
+    if (n) document.getElementById('nombre').value = n;
+    if (v) document.getElementById('vivienda').value = v;
+  } catch (_) {}
+
   document.getElementById('borrar').addEventListener('click', () => { strokes = []; redraw(); msg.textContent = ''; });
 
   // PNG recortado a la firma, fondo BLANCO (WhatsApp pasa lo transparente a negro), a 3x para que se vea nítido.
