@@ -66,6 +66,9 @@
     <label for="nombre">Nombre completo
       <input id="nombre" name="nombre" autocomplete="name" required placeholder="Nombre y apellidos">
     </label>
+    <label for="email">Email
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="tu@email.com">
+    </label>
     <label for="vivienda">Vivienda <span>(opcional)</span>
       <input id="vivienda" name="vivienda" placeholder="Nombre o dirección de la vivienda">
     </label>
@@ -163,8 +166,9 @@
   // Enlaces personalizados: ?n=Nombre&v=Vivienda rellenan los campos (el propietario puede corregirlos).
   try {
     const q = new URLSearchParams(location.search);
-    const n = (q.get('n') || '').slice(0, 80), v = (q.get('v') || '').slice(0, 80);
+    const n = (q.get('n') || '').slice(0, 80), v = (q.get('v') || '').slice(0, 120), em = (q.get('e') || '').slice(0, 120);
     if (n) document.getElementById('nombre').value = n;
+    if (em) document.getElementById('email').value = em;
     if (v) document.getElementById('vivienda').value = v;
   } catch (_) {}
 
@@ -192,11 +196,11 @@
 
   const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 
-  async function subir(nombre, vivienda, blob) {
+  async function subir(nombre, vivienda, blob, email) {
     if (!ENDPOINT) return false;
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
     try {
-      const body = { nombre, vivienda, png: await blobToDataURL(blob), consiente: true,
+      const body = { nombre, vivienda, email, png: await blobToDataURL(blob), consiente: true,
         versionAutorizacion: 'v2 05-12-2026', textoAutorizacion: document.getElementById('textoAut').textContent.replace(/\s+/g, ' ').trim() };
       const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body), signal: ctrl.signal });
       const j = await r.json();
@@ -219,6 +223,8 @@
     const vivienda = document.getElementById('vivienda').value.trim();
     msg.classList.add('err');
     if (!nombre) { msg.textContent = 'Escribe tu nombre completo.'; document.getElementById('nombre').focus(); return; }
+    const emailEl = document.getElementById('email'); const email = emailEl.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Escribe un email válido.'; emailEl.focus(); return; }
     if (!strokes.length || strokes.flat().length < 5) { msg.textContent = 'Dibuja tu firma en el recuadro.'; return; }
     if (!document.getElementById('consiente').checked) { msg.textContent = 'Marca la casilla para autorizar el uso de la firma.'; document.getElementById('consiente').focus(); return; }
     msg.classList.remove('err');
@@ -234,7 +240,7 @@
     const a = document.getElementById('descargar'); a.href = url; a.download = name;
 
     enviar.disabled = true; enviar.textContent = 'Enviando…'; msg.textContent = 'Enviando tu firma…';
-    const ok = await subir(nombre, vivienda, blob);
+    const ok = await subir(nombre, vivienda, blob, email);
     enviar.disabled = false; enviar.textContent = 'Enviar firma';
 
     if (ok) {
