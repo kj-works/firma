@@ -166,7 +166,17 @@
   // Enlaces personalizados: ?n=Nombre&v=Vivienda rellenan los campos (el propietario puede corregirlos).
   try {
     const q = new URLSearchParams(location.search);
-    const n = (q.get('n') || '').slice(0, 80), v = (q.get('v') || '').slice(0, 120), em = (q.get('e') || '').slice(0, 120);
+    // ?d= : datos en base64url (solo letras, números, - y _), para que WhatsApp no estropee tildes ni espacios.
+    let dd = {};
+    const raw = q.get('d');
+    if (raw) {
+      try {
+        const b = atob(raw.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((raw.length + 3) % 4));
+        dd = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, ch => ch.charCodeAt(0)))) || {};
+      } catch (_) { dd = {}; }
+    }
+    const pick = k => String(dd[k] || q.get(k) || '');
+    const n = pick('n').slice(0, 80), v = pick('v').slice(0, 120), em = pick('e').slice(0, 120);
     if (n) document.getElementById('nombre').value = n;
     if (em) document.getElementById('email').value = em;
     if (v) document.getElementById('vivienda').value = v;
